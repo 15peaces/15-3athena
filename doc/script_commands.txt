@@ -8334,30 +8334,26 @@ This command will open a book item at the specified page.
 ========================
 ---------------------------------------
 
-*instance_create("<instance_name>", <owner_id>{, <owner_type>})
+*instance_create("<instance name>"{,<owner id>{,<mode>}});
 
-Creates an instance using the name "<instance_name>" for the <owner_id> of
-<owner_type> (when not provided, defaults to IOT_PARTY). Most instance_*
-commands are used in conjunction with this command and depend on the
-ID this command returns.
+Creates an instance for the <owner id> of <mode>. Upon success,
+the command generates a unique instance ID, duplicates all listed maps and NPCs,
+sets the alive time, and triggers the "OnInstanceInit" label in all NPCs inside
+the instance.
 
-Valid <owner_type> values:
-- IOT_NONE  (0) - <owner_id> can be any arbitrary number.
-- IOT_CHAR  (1) - <owner_id> is account ID.
-- IOT_PARTY (2) - <owner_id> is party ID.
-- IOT_GUILD (3) - <owner_id> is guild ID.
+Instance Mode options:
+ IM_NONE: Attached to no one.
+ IM_CHAR: Attached to a single character.
+ IM_PARTY: Attached to a party (default instance mode).
+ IM_GUILD: Attached to a guild.
+ IM_CLAN: Attached to a clan.
 
-Example: 
-	// Store the Party ID of the invoking character.
-	set .@party_id, getcharid(1);
-	// Attempt to create an instance using that party ID.
-	set .@id, instance_create("Endless Tower", .@party_id);
-	if (.@id == -1) { // Party ID is in use by another instance.
-		...
-	}
-	else (.@id < 0) { // Unspecified error while queuing instance.
-		...
-	}
+The command returns the instance ID upon success, and these values upon failure:
+ -1: Invalid type.
+ -2: Character/Party/Guild/Clan not found.
+ -3: Instance already exists.
+ -4: No free instances (MAX_INSTANCE exceeded).
+
 ---------------------------------------
 
 *instance_destroy({<instance id>})
@@ -8431,9 +8427,28 @@ Returns name of the instanced map on success, otherwise an empty string.
 
 ---------------------------------------
 
-*instance_id()
+*instance_id({<instance mode>})
 
-Retrieves the instance id of the script it is being run on.
+Returns the unique instance ID of the given mode.
+
+By default (no parameter given) the command returns the instance ID from the attached NPC.
+If <instance mode> is provided the instance ID of the currently attached player is returned.
+If that fails, the function will return -1.
+
+Please note that the command always requires the parameter <instance mode> to get the instance ID of an attached player!
+
+Instance Mode options:
+ IM_CHAR:	Attached to character.
+ IM_PARTY:	Attached to character's party.
+ IM_GUILD:	Attached to character's guild.
+ IM_CLAN:	Attached to character's clan.
+
+Examples:
+	// Example with an attached player :
+	npctalk "The current instance ID (mode party) from the attached player is : " + instance_id(IM_PARTY);
+
+	// Example with an attached NPC on an instance map :
+	npctalk "The current instance ID from the attached NPC is : " + instance_id();
 
 ---------------------------------------
 

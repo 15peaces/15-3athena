@@ -11588,12 +11588,10 @@ void clif_parse_LoadEndAck(int fd,struct map_session_data *sd)
 		int i;
 
 		ARR_FIND(0, instance_count, i, instance_is_active(instances[i])
-			&& instances[i].owner_type == IOT_CHAR && instances[i].owner_id == sd->status.account_id);
+			&& instances[i].mode == IM_CHAR && instances[i].owner_id == sd->status.account_id);
 
 		if (i < instance_count) {
-			sd->instances = 1;
-			CREATE(sd->instance, short, 1);
-			sd->instance[0] = instances[i].id;
+			sd->instance_id = instances[i].id;
 			clif_instance_join(sd->fd, instances[i].id);
 		}
 	}
@@ -19927,20 +19925,24 @@ int clif_instance(int instance_id, int type, int flag)
 	unsigned char buf[255] = { 0 };
 	enum send_target target = PARTY;
 
-	switch (instances[instance_id].owner_type) {
-	case IOT_NONE:
+	switch (instances[instance_id].mode) {
+	case IM_NONE:
 		return 0;
-	case IOT_GUILD:
-		target = GUILD;
-		sd = guild_getavailablesd(guild_search(instances[instance_id].owner_id));
+	case IM_CHAR:
+		target = SELF;
+		sd = map_id2sd(instances[instance_id].owner_id);
 		break;
-	case IOT_PARTY:
+	case IM_PARTY:
 		/* default is already PARTY */
 		sd = party_getavailablesd(party_search(instances[instance_id].owner_id));
 		break;
-	case IOT_CHAR:
-		target = SELF;
-		sd = map_id2sd(instances[instance_id].owner_id);
+	case IM_GUILD:
+		target = GUILD;
+		sd = guild_getavailablesd(guild_search(instances[instance_id].owner_id));
+		break;
+	case IM_CLAN:
+		target = CLAN;
+		sd = clan_getavailablesd(clan_search(instances[instance_id].owner_id));
 		break;
 	}
 
@@ -21789,7 +21791,7 @@ void clif_parse_attendance_reward_request(int fd, struct map_session_data *sd)
 	pc_setreg2(sd, ATTENDANCE_COUNT_VAR, attendance_count);
 
 	intif_Mail_send(0, &msg);
-	clif_ui_action(sd, 0, attendance_count);
+	clif_ui_action(sd, battle_config.attendance_close, attendance_count);
 #else
 	ShowWarning("Attendance System available only for PACKETVER >= 20180307.\n");
 #endif

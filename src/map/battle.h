@@ -637,6 +637,7 @@ extern struct Battle_Config
 	int mvp_exp_reward_message;
 	int feature_attendance_system;
 	int attendance_show_window;
+	int attendance_close;
 	int attendance_starttime;
 	int attendance_endtime;
 	int player_baselv_req_skill;

@@ -3221,9 +3221,8 @@ int unit_free(struct block_list *bl, clr_type clrtype)
 				aFree(sd->qi_display);
 				sd->qi_display = NULL;
 			}
-			if (sd->instance != NULL) {
-				aFree(sd->instance);
-				sd->instance = NULL;
+			if (sd->instance_id >= 0) {
+				sd->instance_id = -1;
 			}
 			sd->qi_count = 0;
 #if PACKETVER >= 20150513

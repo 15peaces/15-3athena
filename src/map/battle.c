@@ -7322,6 +7322,7 @@ static const struct _battle_data {
 	{ "mvp_exp_reward_message",             &battle_config.mvp_exp_reward_message,          0,      0,      1,				},
 	{ "attendance_system",					&battle_config.feature_attendance_system,		1,		0,      1,				},
 	{ "attendance_show_window",				&battle_config.attendance_show_window,			1,		0,      1,				},
+	{ "attendance_close",					&battle_config.attendance_close,				0,      0,      1,				},
 	{ "attendance_starttime",				&battle_config.attendance_starttime,			1,      0,      99999999,		},
 	{ "attendance_endtime",					&battle_config.attendance_endtime,				1,      0,      99999999,		},
 	{ "player_baselv_req_skill",            &battle_config.player_baselv_req_skill,         1,      0,      1,              },

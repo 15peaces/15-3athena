@@ -5,6 +5,24 @@
 // 		- Details.
 //			--More Details.
 //========================================
+12/13/2026
+	r609 [15peaces]
+		*Some item updates.
+			-Added some missing items.
+			-Added missing *_Of_Gray item combos.
+			-Some cleaning.
+		*Changed some Eden Group items to fit pre-renewal calculations.
+		*Corrected use and coords of viewpoint in quests_eclage.txt
+		*Attendance window will now auto-close after reward is claimed as on official servers.
+			-Can be disabled by changing the attendance_close config.
+		*Some changes to instance system.
+			-Renamed the instance owner type to mode.
+			-Switched from a pointer-based instance identification to one using the instance id by also keeping compability to existing instances.
+				--This makes it easier to reason about the code.
+				--Reduces the possibility of errors by not having to handle pointers.
+				--Enhances performance by removing several loops.
+			-Additionally instance support for clans was added.
+
 11/18/2026
 	r608 [15peaces]
 		*Fixed the new char select packets.
