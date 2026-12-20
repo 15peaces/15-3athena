@@ -3,7 +3,7 @@
 //===== By: ==================================================
 //= Syrus22 (1.1) dafide18 (1.4) Skotlex (1.5) 15peaces (3.0)
 //===== Current Version: =====================================
-//= 3.4
+//= 3.4a
 //===== Compatible With: =====================================
 //= 15-3athena Project
 //===== Description: =========================================
@@ -17,6 +17,7 @@
 //= 3.2a Added 'disable_items' command. Thanks to Euphy. [15peaces]
 //= 3.3 Some official script updates. Thanks to Euphy. [15peaces]
 //= 3.4 Added correct safe refines. Thanks to Haruna. [15peaces]
+//= 3.4a Refine NPCs now use the refine_cost_db values. [15peaces]
 //============================================================
 
 
@@ -609,39 +610,18 @@ function	script	refinemain	{
 	}
 	set .@refineitemid, getequipid(.@part); // save id of the item
 	set .@refinerycnt, getequiprefinerycnt(.@part); //save refinery count
+	set .@price, getequiprefinecost(.@part, REFINE_COST_NORMAL, REFINE_ZENY_COST);
+	set .@material, getequiprefinecost(.@part, REFINE_COST_NORMAL, REFINE_MATERIAL_ID);
 	setarray .@card[0], getequipcardid(.@part,0), getequipcardid(.@part,1), getequipcardid(.@part,2), getequipcardid(.@part,3);
-	switch(getequipweaponlv(.@part)){
-	case 0: 	//Refine Armor
-		set .@price,2000;
-		set .@material,985;
-		set .@safe,4;
-		break;
-	case 1: 	//Refine Level 1 Weapon
-		set .@price,50;
-		set .@material,1010;
-		set .@safe,7; 
-		break;
-	case 2: 	//Refine Level 2 Weapon
-		set .@price,200;
-		set .@material,1011;
-		set .@safe,6; 
-		break;
-	case 3: 	//Refine Level 3 Weapon
-		set .@price,5000;
-		set .@material,984;
-		set .@safe,5; 
-		break;
-	case 4: 	//Refine Level 4 Weapon
-		set .@price,20000;
-		set .@material,984;
-		set .@safe,4; 
-		break;
-	case 5: 	//Refine other stuff?
-		set .@price,2000;
-		set .@material,985;
-		set .@safe,4; 
-		break;
+
+	switch (getequipweaponlv(.@part)) {
+		case 1: set .@safe, 7; break;
+		case 2: set .@safe, 6; break;
+		case 3: set .@safe, 5; break;
+		case 4:
+		default: set .@safe, 4; break;
 	}
+
 	if(.@features != 1) {
 		mes "["+ .@npc_name$ +"]";
 		mes "To refine this I need";
@@ -1254,30 +1234,30 @@ malangdo,224,172,6	script	Clink#mal_normal	544,{
 	if (!getequipisequiped(.@part)) {
 		mes "[Clink]";
 		switch(.@part) {
-		case 1:
+		case EQI_HEAD_TOP:
 			mes "Dad said. There's no cure for stupidity...";
 			break;
-		case 2:
+		case EQI_ARMOR:
 			mes "There's nothing to see here!!";
 			break;
-		case 3:
+		case EQI_HAND_L:
 			mes "What an arrogant left hand this is!";
 			break;
-		case 4:
+		case EQI_HAND_R:
 			mes "What an arrogant right hand this is!";
 			break;
-		case 5:
+		case EQI_GARMENT:
 			mes "Get that dirty thing off my face!!";
 			break;
-		case 6:
+		case EQI_SHOES:
 			mes "Kyaong~! Do not provoke me.";
 			break;
-		case 7:
-		case 8:
+		case EQI_ACC_L:
+		case EQI_ACC_R:
 			mes "Where is the accessory?";
 			break;
-		case 9:
-		case 10:
+		case EQI_HEAD_MID:
+		case EQI_HEAD_LOW:
 			mes "Are you talking about the other head part?";
 			break;
 		}
@@ -1296,39 +1276,31 @@ malangdo,224,172,6	script	Clink#mal_normal	544,{
 	}
 	
 	set .@refineitemid, getequipid(.@part); // save id of the item
+	set .@price, getequiprefinecost(.@part, REFINE_COST_NORMAL, REFINE_ZENY_COST);
+	set .@material, getequiprefinecost(.@part, REFINE_COST_NORMAL, REFINE_MATERIAL_ID);
 	setarray .@card[0], getequipcardid(.@part,0), getequipcardid(.@part,1), getequipcardid(.@part,2), getequipcardid(.@part,3);
 	
 	mes "[Clink]";
 	switch(getequipweaponlv(.@part)) {
 	default:
 	case 0: // Armor
-		set .@price,2000;
-		set .@material,985; //Elunium
 		set .@type$,"armor";
 		mes "Hmm, an armor refine? Someone like you?";
 		break;
 	case 1: // Level 1 Weapon
-		set .@price,50;
-		set .@material,1010; //Phracon
 		set .@type$,"weapon";
 		mes "A level 1 weapon?";
 		mes "Urr... Annoying... Okay, let's try...";
 		break;
 	case 2: // Level 2 Weapon
-		set .@price,200;
-		set .@material,1011; //Emveretarcon
 		set .@type$,"weapon";
 		mes "A level 2 weapon?";
 		break;
 	case 3: // Level 3 Weapon
-		set .@price,20000;
-		set .@material,984; //Oridecon
 		set .@type$,"weapon";
 		mes "Woot!! A level 3 weapon? Impressive~";
 		break;
 	case 4: // Level 4 Weapon
-		set .@price,50000;
-		set .@material,984; //Oridecon
 		set .@type$,"weapon";
 		mes "Wow!... A level 4 weapon~!!";
 		break;
@@ -1510,27 +1482,23 @@ function	script	refinenew	{
 		close;
 	}
 	set .@refineitemid, getequipid(.@part); // save id of the item
+	set .@price, getequiprefinecost(.@part, REFINE_COST_OVER10, REFINE_ZENY_COST);
+	set .@material, getequiprefinecost(.@part, REFINE_COST_OVER10, REFINE_MATERIAL_ID);
+	set .@safe, 10;
 	setarray .@card[0], getequipcardid(.@part,0), getequipcardid(.@part,1), getequipcardid(.@part,2), getequipcardid(.@part,3);
 	
 	if (getequipweaponlv(.@part) >= 1 && getequipweaponlv(.@part) <= 4) {
-		set .@type$,"weapon";
-		set .@material,6224; //Bradium
-		set .@price,100000;
-		set .@safe,10;
-		mes "["+ .@npc_name$ +"]";
-		mes "Hmm a weapon, is that ok?";
-		mes "If you want to refine this weapon,";
-		mes "I will need 1 ^003366Bradium^000000 and 100,000 zeny.";
+		set .@article$, "a";
+		set .@type$, "weapon";
 	} else {
-		set .@type$,"armor";
-		set .@material,6223; //Carnium
-		set .@price,100000;
-		set .@safe,10;
-		mes "["+ .@npc_name$ +"]";
-		mes "Hmm an armor, is that ok?";
-		mes "If you want to refine this armor,";
-		mes "I will need 1 ^003366Carnium^000000 and 100,000 zeny.";
+		set .@article$, "an";
+		set .@type$, "armor";
 	}
+	
+	mes "["+ .@npc_name$ +"]";
+	mes "Hmm " + .@article$ + " " + .@type$ + ", is that ok?";
+	mes "If you want to refine this armor,";
+	mes "I will need 1 ^003366" + getitemname(.@material) + "^000000 and " + callfunc("F_InsertComma",.@price) + " zeny.";
 	mes "Are you sure you want to continue?";
 	next;
 	if(select("Yes:No") == 2){

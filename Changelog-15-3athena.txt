@@ -5,6 +5,18 @@
 // 		- Details.
 //			--More Details.
 //========================================
+12/20/2026
+	r610 [15peaces]
+		*Added getinstancevar and setinstancevar to access the variables of a specific instance from everywhere.
+			-Thanks to @Reilaen
+		*Refine overhaul (part 1)
+			-Removed re-roll behavior for enriched ores and replaced it by the official increased chances.
+				--Refine success rates for enriched ores can now be set in refine_enriched_db.txt.
+			-Updated getequippercentrefinery command to support enriched ores chances.
+			-All Refiners now use the costs of the refine_cost_db.txt.
+				--Added Holink and Wagjak values to their own entries in the refine database.
+			-Some misc cleaning & fixing.
+
 12/13/2026
 	r609 [15peaces]
 		*Some item updates.

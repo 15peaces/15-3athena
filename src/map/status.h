@@ -35,6 +35,8 @@ enum refine_cost_type {
 	REFINE_COST_HD,
 	REFINE_COST_ENRICHED,
 	REFINE_COST_OVER10_HD,
+	REFINE_COST_HOLINK,
+	REFINE_COST_WAGJAK,
 	REFINE_COST_MAX
 };
 
@@ -2225,7 +2227,8 @@ extern int current_equip_item_index;
 extern int current_equip_card_id;
 
 extern int percentrefinery[REFINE_TYPE_MAX][MAX_REFINE+1]; //The last slot always has a 0% success chance [Skotlex]
-extern short current_equip_opt_index; 
+extern int percentrefinery_enriched[REFINE_TYPE_MAX][MAX_REFINE + 1];
+extern short current_equip_opt_index;
 
 //Mode definitions to clear up code reading. [Skotlex]
 enum e_mode

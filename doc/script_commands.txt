@@ -2776,13 +2776,17 @@ Or for the left hand, cause it can hold a weapon or a shield:
 
 ---------------------------------------
 
-*getequippercentrefinery(<equipment slot>)
+*getequippercentrefinery(<equipment slot>{,<enriched>,<char_id>})
 
 This function calculates and returns the percent value chance to successfully 
 refine the item found in the specified equipment slot of the invoking character 
 by +1. There is no actual formula, the success rate for a given weapon level of
 a certain refine level is found in the db/refine_db.txt file. For a list of
 equipment slots see 'getequipid'.
+
+If enriched parameter is set to true, chance to successfully refine the item with
+enriched material is returned instead. The success rates for these can be found 
+in the db/refine_enriched_db.txt file.
 
 These values can be displayed for the player to see, or used to calculate the 
 random change of a refine succeeding or failing and then going through with it 
@@ -2806,6 +2810,8 @@ REFINE_COST_OVER10     - For refining over +10
 REFINE_COST_HD         - For refining with HD ores
 REFINE_COST_ENRICHED   - For refining with enriched ores
 REFINE_COST_OVER10_HD  - For refining over +10 with HD ores
+REFINE_COST_HOLINK     - For refining at Holink in Malangdo
+REFINE_COST_WAGJAK     - For refining at Refining Machine Wagjak in the Novice Academy
 
 This function will return required cost for refining based on <information> argument.
 
@@ -8521,6 +8527,35 @@ Returns the unique name of the instanced map. If no instance ID is specified,
 the instance the script is attached to is used. If the script is not attached to
 an instance, the instance of the currently attached player's party is used. If
 that fails, the command returns an empty string instead.
+
+---------------------------------------
+
+*getinstancevar(<variable>,<instance id>);
+
+Returns a reference to an instance variable (' prefix) of the specific instance ID.
+This can only be used to get ' variables.
+
+Examples:
+	// This will set the .@s variable to the value of 'var variable of the specific instance ID.
+	set .@s, getinstancevar('var, instance_id(IM_PARTY));
+
+	// This will set the 'var variable of the specific instance ID to 1.
+	set getinstancevar('var, instance_id(IM_GUILD)), 1;
+
+---------------------------------------
+
+*setinstancevar(<variable>,<value>,<instance id>);
+
+This command will set an instance variable to the value that the expression results in.
+See 'set' command for more information.
+
+Returns the variable reference.
+
+Examples:
+	// This will set the 'var variable of the specific instance ID to 9.
+	setinstancevar('var, 9, instance_id(IM_GUILD));
+
+---------------------------------------
 
 =========================
 |8.- Quest Log commands.|

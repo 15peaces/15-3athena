@@ -12929,33 +12929,16 @@ izlude_d,153,126,1	duplicate(Refinery Owner Han#iz)	Refinery Owner Han#iz_d	84
 		}
 	}
 	
-	switch(getequipweaponlv(.@part)) {
-	case 0:
+	set .@refineitemid, getequipid(.@part); // save id of the item
+	set .@refinerycnt, getequiprefinerycnt(.@part); //save refinery count
+	set .@price, getequiprefinecost(.@part, REFINE_COST_WAGJAK, REFINE_ZENY_COST);
+	set .@material, getequiprefinecost(.@part, REFINE_COST_WAGJAK, REFINE_MATERIAL_ID);
+
+	if ((getequipweaponlv(.@part) >= 1) && (getequipweaponlv(.@part) <= 4))
+		.@type$ = "Level " + getequipweaponlv(.@part) + " weapon";
+	else
 		set .@type$, "Armor";
-		set .@material, 985;// Elunium
-		set .@price, 20000;
-		break;
-	case 1:
-		set .@type$, "Level 1 weapon";
-		set .@material, 1010;// Phracon
-		set .@price, 1000;
-		break;
-	case 2:
-		set .@type$, "Level 2 weapon";
-		set .@material, 1011;// Emveretarcon
-		set .@price, 2000;
-		break;
-	case 3:
-		set .@type$, "Level 3 weapon";
-		set .@material, 984;// Oridecon
-		set .@price, 10000;
-		break;
-	case 4:
-		set .@type$, "Level 4 weapon";
-		set .@material, 984;// Oridecon
-		set .@price, 20000;
-		break;
-	}
+
 	mes "[Refining Machine Wagjak]";
 	mes "Type : "+ .@type$ +"";
 	mes "Charge : "+ getitemname(.@material) +", "+ .@price +" zeny";

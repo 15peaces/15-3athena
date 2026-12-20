@@ -7,6 +7,7 @@
 //
 //	ItemType:	Item Type to refine (0 = Armor, 1 = Lv.1 Weapons, 2 = Lv.2 Weapons, 3 = Lv.3 Weapons, 4 = Lv.4 Weapons, 5 = Shadow Equip).
 //	CostType:	Refinement type (0 = normal, 1 = normal over +10, 2 = HD, 3 = Enriched, 4 = HD over +10).
+//				(Special types: 5 = For refining at Holink in Malangdo, 6 = For refining at Refining Machine Wagjak in the Novice Academy)
 //	Zeny:		Zeny cost for this type of refinement.
 //	Material:	ItemID of refinement material.
 
@@ -16,6 +17,8 @@
 0,2,20000,6241
 0,3,2000,7619
 0,4,100000,6225
+0,5,15000,7619
+0,6,20000,985
 
 // Lv.1 Weapons
 1,0,50,1010
@@ -23,6 +26,8 @@
 1,2,20000,6240
 1,3,2000,7620
 1,4,100000,6226
+1,5,500,7620
+1,6,1000,1010
 
 // Lv.2 Weapons
 2,0,200,1011
@@ -30,6 +35,8 @@
 2,2,20000,6240
 2,3,2000,7620
 2,4,100000,6226
+2,5,2000,7620
+2,6,2000,1011
 
 // Lv.3 Weapons
 3,0,5000,984
@@ -37,6 +44,8 @@
 3,2,20000,6240
 3,3,2000,7620
 3,4,100000,6226
+3,5,20000,7620
+3,6,10000,984
 
 // Lv.4 Weapons
 4,0,20000,984
@@ -44,6 +53,8 @@
 4,2,20000,6240
 4,3,2000,7620
 4,4,100000,6226
+4,5,50000,7620
+4,6,20000,984
 
 // Shadow Equip
 5,0,20000,985
@@ -51,3 +62,5 @@
 5,2,20000,6241
 5,3,2000,7619
 5,4,0,0
+5,5,0,0
+5,6,0,0

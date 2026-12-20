@@ -2524,6 +2524,8 @@ void script_hardcoded_constants(void)
 	export_constant(REFINE_COST_HD);
 	export_constant(REFINE_COST_ENRICHED);
 	export_constant(REFINE_COST_OVER10_HD);
+	export_constant(REFINE_COST_HOLINK);
+	export_constant(REFINE_COST_WAGJAK);
 	export_constant(REFINE_COST_MAX);
 
 	/* block action */
@@ -2895,13 +2897,25 @@ void get_val(struct script_state* st, struct script_data* data)
 			}
 			break;
 		case '\'':
-			if( st->instance_id >=0 )
-				data->u.str = (char*)i64db_get(instances[st->instance_id].vars,reference_getuid(data));
+		{
+			DBMap* n = NULL;
+			if (data->ref)
+				n = *data->ref;
+			else {
+				const struct instance_data* idata = &instances[script_instancegetid(st, IM_NONE)];
+
+				if (idata)
+					n = idata->vars;
+			}
+
+			if (n)
+				data->u.str = (char*)i64db_get(n, reference_getuid(data));
 			else {
 				ShowWarning("script:get_val: cannot access instance variable '%s', defaulting to \"\"\n", name);
 				data->u.str = NULL;
 			}
 			break;
+		}
 		default:
 			data->u.str = pc_readglobalreg_str(sd, name);
 			break;
@@ -2959,19 +2973,30 @@ void get_val(struct script_state* st, struct script_data* data)
 				data->u.num = 0;
 			}
 			break;
-		case '\'':
-			if( st->instance_id >=0 )
-				data->u.num = i64db_i64get(instances[st->instance_id].vars, reference_getuid(data));
+		case '\'': 
+		{
+			DBMap* n = NULL;
+			if (data->ref)
+				n = *data->ref;
+			else {
+				const struct instance_data* idata = &instances[script_instancegetid(st, IM_NONE)];
+
+				if (idata)
+					n = idata->vars;
+			}
+
+			if (n)
+				data->u.num = i64db_i64get(n, reference_getuid(data));
 			else {
 				ShowWarning("script:get_val: cannot access instance variable '%s', defaulting to 0\n", name);
 				data->u.num = 0;
 			}
 			break;
+		}
 		default:
 			data->u.num = pc_readglobalreg(sd, name);
 			break;
 		}
-
 	}
 
 	return;
@@ -8472,21 +8497,33 @@ BUILDIN_FUNC(getequipweaponlv)
  *------------------------------------------*/
 BUILDIN_FUNC(getequippercentrefinery)
 {
-	int i=-1,num;
+	int i = -1;
+	bool enriched = false;
 	TBL_PC *sd;
 
-	num=script_getnum(st,2);
-	sd = script_rid2sd(st);
-	if( sd == NULL )
-		return 0;
+	const int num = script_getnum(st, 2);
+	if (script_hasdata(st, 3))
+		enriched = script_getnum(st, 3) != 0;
+	
+	if (!script_charid2sd(4, sd)) {
+		script_pushint(st, 0);
+		return 1;
+	}
 
 	if (equip_index_check(num))
-		i=pc_checkequip(sd, equip_bitmask[num],false);
-	if(i >= 0 && sd->inventory.u.items_inventory[i].nameid && sd->inventory.u.items_inventory[i].refine < MAX_REFINE)
-		script_pushint(st,percentrefinery[itemdb_wlv(sd->inventory.u.items_inventory[i].nameid)][(int)sd->inventory.u.items_inventory[i].refine]);
-	else
-		script_pushint(st,0);
+		i = pc_checkequip(sd, equip_bitmask[num], false);
+	
+	if (i >= 0 && sd->inventory.u.items_inventory[i].nameid && sd->inventory.u.items_inventory[i].refine < MAX_REFINE) {
+		if (!enriched) {
+			script_pushint(st, percentrefinery[itemdb_wlv(sd->inventory.u.items_inventory[i].nameid)][(int)sd->inventory.u.items_inventory[i].refine]);
+			return 0;
+		}
+		script_pushint(st, percentrefinery_enriched[itemdb_wlv(sd->inventory.u.items_inventory[i].nameid)][(int)sd->inventory.u.items_inventory[i].refine]);
+		return 0;
+		
+	}
 
+	script_pushint(st, 0);
 	return 0;
 }
 
@@ -20051,6 +20088,112 @@ BUILDIN_FUNC(has_instance)
 	return 0;
 }
 
+/// Returns a reference to a variable of the specific instance ID.
+/// Returns 0 if an error occurs.
+///
+/// getinstancevar(<variable>, <instance ID>) -> <reference>
+BUILDIN_FUNC(getinstancevar) {
+	struct script_data* data = script_getdata(st, 2);
+
+	if (!data_isreference(data)) {
+		ShowError("buildin_getinstancevar: %s is not a variable.\n", script_getstr(st, 2));
+		script_reportdata(data);
+		script_pushnil(st);
+		st->state = END;
+		return 1;
+	}
+
+	const char* name = reference_getname(data);
+
+	if (*name != '\'') {
+		ShowError("buildin_getinstancevar: Invalid scope. %s is not an instance variable.\n", name);
+		script_reportdata(data);
+		script_pushnil(st);
+		st->state = END;
+		return 1;
+	}
+
+	const int instance_id = script_getnum(st, 3);
+
+	if (instance_id < 0) {
+		ShowError("buildin_getinstancevar: Invalid instance ID %d.\n", instance_id);
+		script_pushnil(st);
+		st->state = END;
+		return 1;
+	}
+
+	struct instance_data* im = &instances[instance_id];
+
+	if (im->state != INSTANCE_BUSY) {
+		ShowError("buildin_getinstancevar: Unknown instance ID %d.\n", instance_id);
+		script_pushnil(st);
+		st->state = END;
+		return 1;
+	}
+
+	if (!im->vars)
+		im->vars = i64db_alloc(DB_OPT_RELEASE_DATA);
+
+	push_val2(st->stack, C_NAME, reference_getuid(data), &im->vars);
+	return 0;
+}
+
+/// Sets the value of an instance variable.
+///
+/// setinstancevar(<variable>,<value>,<instance ID>)
+BUILDIN_FUNC(setinstancevar)
+{
+	const char* command = script_getfuncname(st);
+	struct script_data* data = script_getdata(st, 2);
+
+	if (!data_isreference(data)) {
+		ShowError("buildin_%s: %s is not a variable.\n", command, script_getstr(st, 2));
+		script_reportdata(data);
+		script_pushnil(st);
+		st->state = END;
+		return 1;
+	}
+
+	const char* name = reference_getname(data);
+
+	if (*name != '\'') {
+		ShowError("buildin_%s: Invalid scope. %s is not an instance variable.\n", command, name);
+		script_reportdata(data);
+		script_pushnil(st);
+		st->state = END;
+		return 1;
+	}
+
+	const int instance_id = script_getnum(st, 4);
+
+	if (instance_id < 0) {
+		ShowError("buildin_%s: Invalid instance ID %d.\n", command, instance_id);
+		script_pushnil(st);
+		st->state = END;
+		return 1;
+	}
+
+	struct instance_data* im = &instances[instance_id];
+
+	if (im->state != INSTANCE_BUSY) {
+		ShowError("buildin_%s: Unknown instance ID %d.\n", command, instance_id);
+		script_pushnil(st);
+		st->state = END;
+		return 1;
+	}
+
+	script_pushcopy(st, 2);
+
+	struct map_session_data* sd = NULL;
+
+	if (is_string_variable(name))
+		set_reg(st, sd, reference_getuid(data), name, script_getstr(st, 3), &im->vars);
+	else
+		set_reg(st, sd, reference_getuid(data), name, (void*)(intptr_t)script_getnum(st, 3), &im->vars);
+
+	return 0;
+}
+
 static int buildin_instance_warpall_sub(struct block_list *bl, va_list ap) {
 	struct map_session_data *sd = ((TBL_PC*)bl);
 	int mapindex = va_arg(ap, int);
@@ -22469,7 +22612,7 @@ struct script_function buildin_func[] = {
 	BUILDIN_DEF(getequipisenableref,"i"),
 	BUILDIN_DEF(getequiprefinerycnt,"i"),
 	BUILDIN_DEF(getequipweaponlv,"i"),
-	BUILDIN_DEF(getequippercentrefinery,"i"),
+	BUILDIN_DEF(getequippercentrefinery,"i??"),
 	BUILDIN_DEF(successrefitem,"i?"),
 	BUILDIN_DEF(failedrefitem,"i"),
 	BUILDIN_DEF(downrefitem,"i?"),
@@ -22842,6 +22985,8 @@ struct script_function buildin_func[] = {
 	BUILDIN_DEF(instance_announce,"isi?????"),
 	BUILDIN_DEF(instance_npcname,"s?"),
 	BUILDIN_DEF(has_instance,"s?"),
+	BUILDIN_DEF(getinstancevar, "ri"),
+	BUILDIN_DEF(setinstancevar, "rvi"),
 	BUILDIN_DEF(instance_warpall,"sii?"),
 	BUILDIN_DEF(instance_check_party,"i???"),
 	BUILDIN_DEF(instance_mapname,"s?"),

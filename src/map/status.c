@@ -48,6 +48,7 @@ enum e_regen
 
 static int refinebonus[MAX_REFINE_BONUS][3];	// 精錬ボーナステーブル(refine_db.txt)
 int percentrefinery[REFINE_TYPE_MAX][MAX_REFINE+1];	// 精錬成功率(refine_db.txt)
+int percentrefinery_enriched[REFINE_TYPE_MAX][MAX_REFINE+1]; // (refine_enriched_db.txt)
 static int atkmods[3][MAX_WEAPON_TYPE];	// 武器ATKサイズ修正(size_fix.txt)
 
 // TODO: rewrite refine system later to use this struct... [15peaces]
@@ -14151,6 +14152,13 @@ static bool status_readdb_refine(char* fields[], int columns, int current)
 	return true;
 }
 
+static bool status_readdb_refine_enriched(char* fields[], int columns, const int current) {
+	for (int i = 0; i < MAX_REFINE; i++) {
+		percentrefinery_enriched[current][i] = atoi(fields[i]);
+	}
+	return true;
+}
+
 static bool  status_readdb_refine_cost(char* fields[], int columns, int current)
 {
 	int type, zeny;
@@ -14273,14 +14281,21 @@ int status_readdb(void)
 		refinebonus[i][2]=10;  // safe limit
 	}
 
+	// refine_enriched_db.txt
+	for (i = 0; i < ARRAYLENGTH(percentrefinery_enriched); i++) {
+		for (j = 0; j < MAX_REFINE; j++)
+			percentrefinery_enriched[i][j] = 100;
+	}
+
 	// read databases
 	//
 
 	status_readdb_attrfix(db_path);
- 	sv_readdb(db_path, "status_disabled.txt", ',', 2,                 2,                  -1,                           &status_readdb_status_disabled); 
-	sv_readdb(db_path, "size_fix.txt",        ',', MAX_WEAPON_TYPE,   MAX_WEAPON_TYPE,    ARRAYLENGTH(atkmods),         &status_readdb_sizefix);
-	sv_readdb(db_path, "refine_db.txt",       ',', 3+MAX_REFINE+1,    3+MAX_REFINE+1,     ARRAYLENGTH(percentrefinery), &status_readdb_refine);
-	sv_readdb(db_path, "refine_cost_db.txt",  ',', 4,                 4,                  -1,                           &status_readdb_refine_cost);
+ 	sv_readdb(db_path, "status_disabled.txt",    ',', 2,                 2,                  -1,                                    &status_readdb_status_disabled); 
+	sv_readdb(db_path, "size_fix.txt",           ',', MAX_WEAPON_TYPE,   MAX_WEAPON_TYPE,    ARRAYLENGTH(atkmods),                  &status_readdb_sizefix);
+	sv_readdb(db_path, "refine_db.txt",          ',', 3+MAX_REFINE+1,    3+MAX_REFINE+1,     ARRAYLENGTH(percentrefinery),          &status_readdb_refine);
+	sv_readdb(db_path, "refine_enriched_db.txt", ',', MAX_REFINE+1,      MAX_REFINE+1,       ARRAYLENGTH(percentrefinery_enriched), &status_readdb_refine_enriched);
+	sv_readdb(db_path, "refine_cost_db.txt",     ',', 4,                 4,                  -1,                                    &status_readdb_refine_cost);
 
 	return 0;
 }
