@@ -3,7 +3,7 @@
 //===== By: ==================================================
 //= Syrus22 (1.1) dafide18 (1.4) Skotlex (1.5) 15peaces (3.0)
 //===== Current Version: =====================================
-//= 3.4a
+//= 3.5
 //===== Compatible With: =====================================
 //= 15-3athena Project
 //===== Description: =========================================
@@ -18,6 +18,7 @@
 //= 3.3 Some official script updates. Thanks to Euphy. [15peaces]
 //= 3.4 Added correct safe refines. Thanks to Haruna. [15peaces]
 //= 3.4a Refine NPCs now use the refine_cost_db values. [15peaces]
+//= 3.5 Added Refine UI. Thanks to Atemo, Lemongrass. [15peaces]
 //============================================================
 
 
@@ -523,32 +524,95 @@ ein_in01,38,29,0	script	Paul Spanner	63,{
 // Weapon/Armor Refiners
 //=====================================================================================
 prt_in,63,60,0	script	Hollgrehenn	85,{
-	callfunc "refinemain","Hollgrehenn",0;
-	end;
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[Hollgrehenn]";
+		mes "I'm a blacksmith who can refine weapons and equipment.";
+		mes "Do you have any items that you'd like to refine?";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinemain","Hollgrehenn",0;
+		end;
+	}
 }
 morocc_in,73,38,6	script	Aragham	99,{
-	callfunc "refinemain","Aragham",0;
-	end;
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[Aragham]";
+		mes "De~ sert~ Blacksmith~";
+		mes "Aragham Ssaleh~ who can refine anything Ssaleh~";
+		mes "Let me see what you'd like to refine~";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinemain","Aragham",0;
+		end;
+	}
 }
 payon,144,173,5	script	Antonio	88,{
-	callfunc "refinemain","Antonio",0;
-	end;
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[Antonio]";
+		mes "Stop nagging and get me the equipment you want to refine.";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinemain","Antonio",0;
+		end;
+	}
 }
 alberta_in,28,58,0	script	Fredrik	85,{
-	callfunc "refinemain","Fredrik",0;
-	end;
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[Fredrik Hermanthorn]";
+		mes "I am a blacksmith who can refine your weapon or equipment.";
+		mes "Do you have anything that you'd like to refine?";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinemain","Fredrik",0;
+		end;
+	}
 }
 yuno_in01,171,21,4	script	Lambert	88,{
-	callfunc "refinemain","Lambert",0;
-	end;
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[Lambert]";
+		mes "Wel...come... This is... the best... smithy... in Juno.";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinemain","Lambert",0;
+		end;
+	}
 }
 ein_in01,24,87,5	script	Manthasman	826,{
-	callfunc "refinemain","Manthasman Pruhag",0;
-	end;
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[Manthasman Pruhag]";
+		mes "Hahaha, you already knew it. So you'd like to refine something?";
+		mes "Let's try something risky today!";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinemain","Manthasman Pruhag",0;
+		end;
+	}
 }
 lhz_in02,282,20,7	script	Fulerr	869,{
-	callfunc "refinemain","Fulerr",0;
-	end;
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[Fulerr]";
+		mes "Hehe... You wanna refine?";
+		mes "Hehe.. Consider it done..";
+		mes "Hehe....";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinemain","Fulerr",0;
+		end;
+	}
 }
 
 //============================================================
@@ -1394,16 +1458,19 @@ malangdo,224,172,6	script	Clink#mal_normal	544,{
 // +11 and above Weapon/Armor Refiners
 //=====================================================================================
 prt_in,90,72,5	script	Vestri#prt	826,{
-	callfunc "refinenew","Vestri",0;
-	end;
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[Vestri]";
+		mes "I'm the most skillful blacksmith!";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinenew","Vestri",0;
+		end;
+	}
 }
-morocc_in,64,41,5	script	Vestri#moc	826,{
-	callfunc "refinenew","Vestri",0;
-}
-payon_in01,18,132,3	script	Vestri#pay	826,{
-	callfunc "refinenew","Vestri",0;
-	end;
-}
+morocc_in,64,41,5	duplicate(Vestri#prt)	Vestri#moc	826
+payon_in01,18,132,3	duplicate(Vestri#prt)	Vestri#pay	826
 
 //=====================================================================================
 // +11 and above Weapon/Armor Function

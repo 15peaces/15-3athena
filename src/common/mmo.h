@@ -156,6 +156,9 @@ typedef uint32 t_itemid;
 #define MAX_CLAN 500
 #define MAX_CLANALLIANCE 6
 
+#define MAX_WEAPON_LEVEL 4
+#define MAX_ARMOR_LEVEL 1
+
 // for produce
 #define MIN_ATTRIBUTE 0
 #define MAX_ATTRIBUTE 4

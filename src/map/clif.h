@@ -1251,4 +1251,6 @@ void clif_parse_skill_toid(struct map_session_data* sd, uint16 skill_id, uint16 
 
 void clif_weight_limit(struct map_session_data* sd);
 
+void clif_refineui_open(struct map_session_data* sd);
+
 #endif /* _CLIF_H_ */

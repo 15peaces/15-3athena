@@ -35,8 +35,6 @@ enum refine_cost_type {
 	REFINE_COST_HD,
 	REFINE_COST_ENRICHED,
 	REFINE_COST_OVER10_HD,
-	REFINE_COST_HOLINK,
-	REFINE_COST_WAGJAK,
 	REFINE_COST_MAX
 };
 
@@ -47,6 +45,10 @@ struct refine_cost {
 };
 
 int status_get_refine_cost(int weapon_lv, int type, bool what);
+int status_get_refine_zeny(int weapon_lv, uint32 nameid);
+enum refine_cost_type status_get_refine_type(int weapon_lv, uint32 nameid);
+int status_get_refine_chance(struct item* it, bool enriched);
+
 
 // Status changes listing. These code are for use by the server. 
 typedef enum sc_type {

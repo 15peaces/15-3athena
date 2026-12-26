@@ -690,6 +690,7 @@ extern struct Battle_Config
 	int can_damage_skill;
 	int mob_eye_range_bonus;
 	int tarotcard_equal_chance;
+	int feature_refineui;
 	//Episode System [15peaces]
 	int feature_episode;
 	int episode_readdb;

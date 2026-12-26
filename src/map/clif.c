@@ -21756,7 +21756,7 @@ void clif_parse_attendance_reward_request(int fd, struct map_session_data *sd)
 
 	int attendance_count = (int)pc_readreg2(sd, ATTENDANCE_COUNT_VAR);
 
-	if (clif_attendance_getstarttime() > time(NULL) || clif_attendance_getendtime() < time(NULL)) {
+	if (clif_attendance_getendtime() < time(NULL)) {
 		clif_msg_color(sd, MSG_ATTENDANCE_UNAVAILABLE, COLOR_RED);
 		return;
 	}
@@ -22430,6 +22430,326 @@ void clif_weight_limit(struct map_session_data* sd) {
 #endif
 }
 
+/**
+ * Opens the refine UI on the designated client.
+ * 0aa0
+ */
+void clif_refineui_open(struct map_session_data* sd) {
+#if PACKETVER >= 20161012
+	nullpo_retv(sd);
+
+	int fd = sd->fd;
+
+	WFIFOHEAD(fd, packet_len(0x0aa0));
+	WFIFOW(fd, 0) = 0x0aa0;
+	WFIFOSET(fd, packet_len(0x0aa0));
+
+	sd->state.refineui_open = true;
+#endif
+}
+
+/**
+ * Parses cancel/close of the refine UI on client side.
+ * 0aa4
+ */
+void clif_parse_refineui_close(int fd, struct map_session_data* sd) {
+#if PACKETVER >= 20161012
+	sd->state.refineui_open = false;
+#endif
+}
+
+/**
+ * Adds the selected item into the refine UI and sends the possible materials
+ * to the client.
+ * 0aa2 <length>.W <index>.W <catalyst count>.B { <material>.W <chance>.B <price>.L }*
+ */
+void clif_refineui_info(struct map_session_data* sd, uint16 index) {
+	int fd = sd->fd;
+
+	// Get the item db reference
+	struct item_data* id = sd->inventory_data[index];
+
+	// No item data was found
+	if (id == NULL) {
+		return;
+	}
+
+	// Check the inventory
+	struct item* item = &sd->inventory.u.items_inventory[index];
+
+	// No item was found at the given index
+	if (item == NULL) {
+		return;
+	}
+
+	// Check if the item is identified
+	if (!item->identify) {
+		return;
+	}
+
+	// Check if the item is broken
+	if (item->attribute) {
+		return;
+	}
+
+	// Check if the item is refinable
+	if (id->flag.no_refine) {
+		return;
+	}
+
+	// Check the current refine level
+	if (item->refine >= MAX_REFINE) {
+		return;
+	}
+
+	struct PACKET_ZC_REFINING_MATERIAL_LIST* p = (struct PACKET_ZC_REFINING_MATERIAL_LIST*)WFIFOP(fd, 0);
+
+	p->packetType = 0x0aa2;
+	p->packetLength = sizeof(*p);
+	p->itemIndex = client_index(index);
+
+	//Blacksmith Blessing
+	switch (item->refine)
+	{
+	case 7:
+		p->blacksmithBlessing = 1;
+		break;
+	case 8:
+		p->blacksmithBlessing = 2;
+		break;
+	case 9:
+		p->blacksmithBlessing = 4;
+		break;
+	default:
+		p->blacksmithBlessing = 0;
+		break;
+	}
+
+	for (uint16 i = REFINE_COST_NORMAL, count = 0; i < REFINE_COST_MAX; i++)
+	{	
+		if (item->refine < 10 && (i == REFINE_COST_OVER10 || i == REFINE_COST_OVER10_HD))
+			continue;
+		else if (item->refine >= 10 && (i == REFINE_COST_NORMAL || i == REFINE_COST_HD))
+			continue;
+
+		int zcost = status_get_refine_cost(id->wlv, i, true);
+		int icost = status_get_refine_cost(id->wlv, i, false);
+		int enriched = false;
+
+		if (i >= REFINE_COST_HD)
+			enriched = true;
+
+		struct PACKET_ZC_REFINING_MATERIAL_LIST_SUB* entry = &p->req[count];
+
+		entry->itemId = client_nameid(icost);
+		entry->chance = status_get_refine_chance(item, enriched);
+		entry->zeny = zcost;
+
+		p->packetLength += (sizeof(entry));
+		count++;
+	}
+
+	clif_send(p, p->packetLength, &sd->bl, SELF);
+}
+
+/**
+ * Client request to add an item to the refine UI.
+ * 0aa1 <index>.W
+ */
+void clif_parse_refineui_add(int fd, struct map_session_data* sd) {
+#if PACKETVER >= 20161012
+	struct PACKET_CZ_REFINING_SELECT_ITEM* p = (struct PACKET_CZ_REFINING_SELECT_ITEM*)RFIFOP(fd, 0);
+
+	uint16 index = server_index(p->index);
+
+	// Check if the refine UI is open
+	if (!sd->state.refineui_open) {
+		return;
+	}
+
+	// Check if the index is valid
+	if (index >= MAX_INVENTORY) {
+		return;
+	}
+
+	// Send out the requirements for the refine process
+	clif_refineui_info(sd, index);
+#endif
+}
+
+/**
+ * Client requests to try to refine an item.
+ * 0aa3 <index>.W <material>.W <catalyst>.B
+ */
+ void clif_parse_refineui_refine(int fd, struct map_session_data* sd) {
+#if PACKETVER >= 20161012
+	struct PACKET_CZ_REQ_REFINING* p = (struct PACKET_CZ_REQ_REFINING*)RFIFOP(fd, 0);
+
+	uint16 index = server_index(p->index);
+	t_itemid material = p->itemId;
+	int16 j;
+
+	// Check if the refine UI is open
+	if (!sd->state.refineui_open) {
+		return;
+	}
+
+	// Check if the index is valid
+	if (index >= MAX_INVENTORY) {
+		return;
+	}
+
+	// Get the item db reference
+	struct item_data* id = sd->inventory_data[index];
+
+	// No item data was found
+	if (id == NULL) {
+		return;
+	}
+
+	// Check the inventory
+	struct item* item = &sd->inventory.u.items_inventory[index];
+
+	// No item was found at the given index
+	if (item == NULL) {
+		return;
+	}
+
+	// Check if the item is identified
+	if (!item->identify) {
+		return;
+	}
+
+	// Check if the item is broken
+	if (item->attribute) {
+		return;
+	}
+
+	// Check if the item is refinable
+	if (id->flag.no_refine) {
+		return;
+	}
+
+	// Check the current refine level
+	if (item->refine >= MAX_REFINE) {
+		return;
+	}
+
+	// Check if the player has the selected material
+	if ((j = pc_search_inventory(sd, material)) < 0) {
+		return;
+	}
+
+	int16 blacksmith_index = -1;
+	uint16 blacksmith_amount = 0;
+
+	// Check if the player has enough blacksmith blessings
+	if (p->blacksmithBlessing != 0) {
+		switch (item->refine)
+		{
+		case 7:
+			blacksmith_amount = 1;
+			break;
+		case 8:
+			blacksmith_amount = 2;
+			break;
+		case 9:
+			blacksmith_amount = 4;
+			break;
+		}
+
+		// Player tried to use blacksmith blessing on a refine level, where it is not available
+		if (blacksmith_amount == 0) {
+			return;
+		}
+
+		// Check if the player has blacksmith blessings
+		if ((blacksmith_index = pc_search_inventory(sd, ITEMID_BLACKSMITH_BLESSING)) < 0) {
+			return;
+		}
+
+		// Check if the player has enough blacksmith blessings
+		if (sd->inventory.u.items_inventory[blacksmith_index].amount < blacksmith_amount) {
+			return;
+		}
+	}
+
+	int zcost = status_get_refine_zeny(id->wlv, material);
+
+	// The material was not in the list of possible materials
+	if (zcost == 0) {
+		return;
+	}
+
+	// Try to pay for the refine
+	if (pc_payzeny(sd, zcost, LOG_TYPE_CONSUME, NULL)) {
+		clif_npc_buy_result(sd, 1); // "You do not have enough zeny."
+		return;
+	}
+
+	// Delete the required material
+	if (pc_delitem(sd, j, 1, 0, 0, LOG_TYPE_CONSUME)) {
+		return;
+	}
+
+	// Delete the required blacksmith blessings
+	if (blacksmith_amount > 0 && pc_delitem(sd, blacksmith_index, blacksmith_amount, 0, 0, LOG_TYPE_CONSUME)) {
+		return;
+	}
+
+	bool enriched = false;
+	enum refine_cost_type type = status_get_refine_type(id->wlv, material);
+	if (type >= REFINE_COST_HD)
+		enriched = true;
+
+	int chance = status_get_refine_chance(item, enriched);
+
+	// Try to refine the item
+	if (chance >= (rnd() % 100)) {
+		// Success
+		item->refine = cap_value(item->refine + 1, 0, MAX_REFINE);
+		clif_misceffect(&sd->bl, 3);
+		clif_refine(fd, 0, index, item->refine);
+		achievement_validate_refine(sd, index, true);
+		clif_refineui_info(sd, index);
+	}
+	else {
+		// Failure
+
+		// Blacksmith blessings were used to prevent breaking and downgrading
+		if (blacksmith_amount > 0) {
+			clif_refine(fd, 3, index, item->refine);
+		}
+		else if (type == REFINE_COST_NORMAL || type == REFINE_COST_ENRICHED) { // Delete the item if it is breakable
+			clif_refine(fd, 1, index, item->refine);
+			pc_delitem(sd, index, 1, 0, 0, LOG_TYPE_CONSUME);
+		}
+		else if (type == REFINE_COST_OVER10) {
+			if(20 <= (rnd() % 100)) { //20% break chance
+				clif_refine(fd, 1, index, item->refine);
+				pc_delitem(sd, index, 1, 0, 0, LOG_TYPE_CONSUME);
+			}
+			else { // Downgrade the item if necessary
+				item->refine = cap_value(item->refine - 3, 0, MAX_REFINE);
+				clif_refine(fd, 2, index, item->refine);
+				clif_refineui_info(sd, index);
+			}
+		}
+		else if (type == REFINE_COST_HD || type == REFINE_COST_OVER10_HD) { // Downgrade the item if necessary
+			item->refine = cap_value(item->refine - 1, 0, MAX_REFINE);
+			clif_refine(fd, 2, index, item->refine);
+			clif_refineui_info(sd, index);
+		}
+		else { // Only show failure, but dont do anything
+			clif_refine(fd, 3, index, item->refine);
+		}
+
+		clif_misceffect(&sd->bl, 2);
+		achievement_validate_refine(sd, index, false);
+	}
+#endif
+}
+
 /// Main client packet processing function
 static int clif_parse(int fd)
 {
@@ -22904,10 +23224,11 @@ void packetdb_readdb(void)
 //#0x0A80
 	    0,  0,  0,  0, 94,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
 	    0,  0,  0,  0,  0,  0,  0,  8, 10,  4, 10, -1,  2,  4,  4,  0,
-	    0,  0,  0,  0,  0, -1,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
 #if PACKETVER < 20181121
+		2,  4, -1,  7,  2, -1,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
 	    0,  0,  7,  0,  0,  2,  6,  0,  0,  0,  0,  0,  0, 10,  0,  0,
 #else
+		2,  4, -1,  9,  2, -1,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
 		0,  0,  7,  0,  0,  2,  8,  0,  0,  0,  0,  0,  0, 10,  0,  0,
 #endif
 
@@ -23194,7 +23515,10 @@ void packetdb_readdb(void)
 		{ clif_parse_lapineUpgrade_close , "pLapineUpgrade_close" },
 		{ clif_parse_StartUseSkillToId, "pUseSkillStart" },
 		{ clif_parse_StopUseSkillToId, "pUseSkillEnd" },
-		{ clif_parse_memorial_dungeon_command , "pMemorialDungeonCommand" },
+		{ clif_parse_memorial_dungeon_command, "pMemorialDungeonCommand" },
+		{ clif_parse_refineui_close, "pRefineClose" },
+		{ clif_parse_refineui_add, "pRefineAdd" },
+		{ clif_parse_refineui_refine, "pRefineRefine" },
 		{ clif_parse_dull, "dull" },
 		{NULL,NULL}
 	};

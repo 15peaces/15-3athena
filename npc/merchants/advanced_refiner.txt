@@ -242,29 +242,35 @@ malangdo,221,174,6	script	Holink#mal_cash	559,{
 	mes "[Holink]";
 	set .@refineitemid, getequipid(.@part); // save id of the item
 	set .@refinerycnt, getequiprefinerycnt(.@part); //save refinery count
-	set .@price, getequiprefinecost(.@part, REFINE_COST_HOLINK, REFINE_ZENY_COST);
-	set .@material, getequiprefinecost(.@part, REFINE_COST_HOLINK, REFINE_MATERIAL_ID);
+	// Holink has different hardcoded prices
+	//set .@price, getequiprefinecost(.@part, REFINE_COST_NORMAL, REFINE_ZENY_COST);
+	set .@material, getequiprefinecost(.@part, REFINE_COST_NORMAL, REFINE_MATERIAL_ID);
 
 	switch(getequipweaponlv(.@part)) {
 	default:
 	case 0: // Armor
 		set .@type$,"armor";
+		set .@price, 15000;
 		mes "You have chosen an armor, meow~";
 		break;
 	case 1: // Level 1 Weapon
 		set .@type$,"weapon";
+		set .@price, 500;
 		mes "A level 1 weapon...?";
 		break;
 	case 2: // Level 2 Weapon
 		set .@type$,"weapon";
+		set .@price, 2000;
 		mes "Meow, a level 2 weapon...?";
 		break;
 	case 3: // Level 3 Weapon
 		set .@type$,"weapon";
+		set .@price, 20000;
 		mes "Meow Meow~~ A level 3 weapon~~";
 		break;
 	case 4: // Level 4 Weapon
 		set .@type$,"weapon";
+		set .@price, 50000;
 		mes "Me-Meow!... A level 4 weapon...!";
 		mes "I've only seen it twice while";
 		mes "learning from Aragam... Me-Meow!!";

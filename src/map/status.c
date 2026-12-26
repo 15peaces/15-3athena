@@ -14093,6 +14093,31 @@ int status_get_refine_cost(int weapon_lv, int type, bool what) {
 	return what ? refine_info[weapon_lv].cost[type].zeny : refine_info[weapon_lv].cost[type].nameid;
 }
 
+// Get the zeny cost depending on equip level & catalyst item
+int status_get_refine_zeny(int weapon_lv, uint32 nameid) {
+	for (int i = 0; i < REFINE_COST_MAX; i++) {
+		if (refine_info[weapon_lv].cost[i].nameid == nameid)
+			return(refine_info[weapon_lv].cost[i].zeny);
+	}
+	return 0;
+}
+
+// Get the refine type depending on equip level & catalyst item
+enum refine_cost_type status_get_refine_type(int weapon_lv, uint32 nameid) {
+	for (int i = 0; i < REFINE_COST_MAX; i++) {
+		if (refine_info[weapon_lv].cost[i].nameid == nameid)
+			return((enum refine_cost_type)i);
+	}
+	return -1;
+}
+
+int status_get_refine_chance(struct item* it, bool enriched) {
+	if (!enriched) {
+		return percentrefinery[itemdb_wlv(it->nameid)][(int)it->refine];
+	}
+	return percentrefinery_enriched[itemdb_wlv(it->nameid)][(int)it->refine];
+}
+
 /*==========================================
  * Read status_disabled.txt file
  * @param str: Fields passed from sv_readdb

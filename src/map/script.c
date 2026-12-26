@@ -2524,8 +2524,6 @@ void script_hardcoded_constants(void)
 	export_constant(REFINE_COST_HD);
 	export_constant(REFINE_COST_ENRICHED);
 	export_constant(REFINE_COST_OVER10_HD);
-	export_constant(REFINE_COST_HOLINK);
-	export_constant(REFINE_COST_WAGJAK);
 	export_constant(REFINE_COST_MAX);
 
 	/* block action */
@@ -8493,7 +8491,11 @@ BUILDIN_FUNC(getequipweaponlv)
 }
 
 /*==========================================
- * ëïîıïiê∏òBê¨å˜ó¶
+ * Get the item refine chance (from refine.txt) for item at pos
+ * return (npc)
+ *	x : refine chance
+ *	0 : false (max refine level or unequip..)
+ * getequippercentrefinery(<equipment slot>{,<enriched>,<char_id>})
  *------------------------------------------*/
 BUILDIN_FUNC(getequippercentrefinery)
 {
@@ -8514,13 +8516,8 @@ BUILDIN_FUNC(getequippercentrefinery)
 		i = pc_checkequip(sd, equip_bitmask[num], false);
 	
 	if (i >= 0 && sd->inventory.u.items_inventory[i].nameid && sd->inventory.u.items_inventory[i].refine < MAX_REFINE) {
-		if (!enriched) {
-			script_pushint(st, percentrefinery[itemdb_wlv(sd->inventory.u.items_inventory[i].nameid)][(int)sd->inventory.u.items_inventory[i].refine]);
-			return 0;
-		}
-		script_pushint(st, percentrefinery_enriched[itemdb_wlv(sd->inventory.u.items_inventory[i].nameid)][(int)sd->inventory.u.items_inventory[i].refine]);
+		script_pushint(st, status_get_refine_chance(&sd->inventory.u.items_inventory[i], enriched));
 		return 0;
-		
 	}
 
 	script_pushint(st, 0);
@@ -8682,6 +8679,30 @@ BUILDIN_FUNC(downrefitem) {
 	ShowError("buildin_downrefitem: No item equipped at pos %d (CID=%d/AID=%d).\n", pos, sd->status.char_id, sd->status.account_id);
 	script_pushint(st, -1);
 	return 1;
+}
+
+BUILDIN_FUNC(refineui) {
+#if PACKETVER < 20161012
+	ShowError("buildin_refineui: This command requires packet version 2016-10-12 or newer.\n");
+	return SCRIPT_CMD_FAILURE;
+#else
+	struct map_session_data* sd;
+
+	if (!script_charid2sd(2, sd)) {
+		return 1;
+	}
+
+	if (!battle_config.feature_refineui) {
+		ShowError("buildin_refineui: This command is disabled via configuration.\n");
+		return 1;
+	}
+
+	if (!sd->state.refineui_open) {
+		clif_refineui_open(sd);
+	}
+
+	return 0;
+#endif
 }
 
 /**
@@ -22616,6 +22637,7 @@ struct script_function buildin_func[] = {
 	BUILDIN_DEF(successrefitem,"i?"),
 	BUILDIN_DEF(failedrefitem,"i"),
 	BUILDIN_DEF(downrefitem,"i?"),
+	BUILDIN_DEF(refineui, "?"),
 	BUILDIN_DEF(delequip,"i?"),
 	BUILDIN_DEF(breakequip, "i?"),
 	BUILDIN_DEF(statusup,"i"),

@@ -12931,13 +12931,34 @@ izlude_d,153,126,1	duplicate(Refinery Owner Han#iz)	Refinery Owner Han#iz_d	84
 	
 	set .@refineitemid, getequipid(.@part); // save id of the item
 	set .@refinerycnt, getequiprefinerycnt(.@part); //save refinery count
-	set .@price, getequiprefinecost(.@part, REFINE_COST_WAGJAK, REFINE_ZENY_COST);
-	set .@material, getequiprefinecost(.@part, REFINE_COST_WAGJAK, REFINE_MATERIAL_ID);
+	// Wagjak has different hardcoded prices
+	//set .@price, getequiprefinecost(.@part, REFINE_COST_NORMAL, REFINE_ZENY_COST);
+	set .@material, getequiprefinecost(.@part, REFINE_COST_NORMAL, REFINE_MATERIAL_ID);
 
 	if ((getequipweaponlv(.@part) >= 1) && (getequipweaponlv(.@part) <= 4))
-		.@type$ = "Level " + getequipweaponlv(.@part) + " weapon";
-	else
+	switch(getequipweaponlv(.@part)) {
+	default:
+	case 0: // Armor
+		set .@price, 20000;
 		set .@type$, "Armor";
+		break;
+	case 1: // Level 1 Weapon
+		set .@price, 1000;
+		set .@type$, "Level 1 weapon";
+		break;
+	case 2: // Level 2 Weapon
+		set .@price, 2000;
+		set .@type$, "Level 2 weapon";
+		break;
+	case 3: // Level 3 Weapon
+		set .@price, 10000;
+		set .@type$, "Level 3 weapon";
+		break;
+	case 4: // Level 4 Weapon
+		set .@price, 20000;
+		set .@type$, "Level 4 weapon";
+		break;
+	}
 
 	mes "[Refining Machine Wagjak]";
 	mes "Type : "+ .@type$ +"";

@@ -1319,6 +1319,17 @@ static bool itemdb_parse_dbrow(char** str, const char* source, int line, int scr
 	}
 
 	id->wlv = atoi(str[15]);
+	if (id->type == IT_WEAPON && id->wlv > MAX_WEAPON_LEVEL)
+	{
+		ShowWarning("Invalid weapon level %d for Item %u. Defaulding to 0.\n", id->wlv, nameid);
+		id->wlv = 0;
+	} 
+	else if ((id->type == IT_ARMOR || id->type == IT_SHADOWGEAR) && id->wlv > MAX_ARMOR_LEVEL)
+	{
+		ShowWarning("Invalid armor level %d for Item %u. Defaulding to 0.\n", id->wlv, nameid);
+		id->wlv = 0;
+	}
+
 	pc_split_atoi(str[16], tmp, ':', 2);
 	id->elv = tmp[0];
 	id->elv_max = tmp[1] > 0 ? tmp[1] : MAX_LEVEL;

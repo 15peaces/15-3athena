@@ -5,6 +5,13 @@
 // 		- Details.
 //			--More Details.
 //========================================
+12/26/2026
+	r611 [15peaces]
+		*Added safe-check for weapon/armor level while reading item database.
+		*Fixed the attendance_close battle config worked inverted...
+		*Initial release of the refine UI.
+			-Also adds full support for Blacksmith Blessing.
+
 12/20/2026
 	r610 [15peaces]
 		*Added getinstancevar and setinstancevar to access the variables of a specific instance from everywhere.
