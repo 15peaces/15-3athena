@@ -22545,7 +22545,7 @@ void clif_refineui_info(struct map_session_data* sd, uint16 index) {
 		entry->chance = status_get_refine_chance(item, enriched);
 		entry->zeny = zcost;
 
-		p->packetLength += (sizeof(entry));
+		p->packetLength += (sizeof(*entry));
 		count++;
 	}
 
@@ -22715,7 +22715,7 @@ void clif_parse_refineui_add(int fd, struct map_session_data* sd) {
 	}
 	else {
 		// Failure
-
+		achievement_validate_refine(sd, index, false);
 		// Blacksmith blessings were used to prevent breaking and downgrading
 		if (blacksmith_amount > 0) {
 			clif_refine(fd, 3, index, item->refine);
@@ -22743,9 +22743,7 @@ void clif_parse_refineui_add(int fd, struct map_session_data* sd) {
 		else { // Only show failure, but dont do anything
 			clif_refine(fd, 3, index, item->refine);
 		}
-
 		clif_misceffect(&sd->bl, 2);
-		achievement_validate_refine(sd, index, false);
 	}
 #endif
 }

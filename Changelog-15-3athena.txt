@@ -7,6 +7,14 @@
 //========================================
 12/26/2026
 	r611 [15peaces]
+		*Fixed the menu of the HD refiner and Basta npcs
+		*Some item updates
+			-Fixed huge number of item equip types.
+			-Fixed some trading restrictions.
+			-Some cleaning.
+
+12/26/2026
+	r611 [15peaces]
 		*Added safe-check for weapon/armor level while reading item database.
 		*Fixed the attendance_close battle config worked inverted...
 		*Initial release of the refine UI.
