@@ -2460,6 +2460,10 @@ void script_hardcoded_constants(void)
 	script_set_constant("MAX_DORAM_HAIR_STYLE", MAX_DORAM_HAIR_STYLE, false);
 	script_set_constant("MAX_DORAM_CLOTH_COLOR", MAX_DORAM_CLOTH_COLOR, false);
 
+	/* player constants */
+	script_set_constant("#CASHPOINTS", SP_CASHPOINTS, true);
+	script_set_constant("#KAFRAPOINTS", SP_KAFRAPOINTS, true);
+
 	/* auto trigger flags */
 	export_constant(ATF_SELF);
 	export_constant(ATF_TARGET);
@@ -3043,13 +3047,34 @@ static int set_reg(struct script_state* st, TBL_PC* sd, int64 num, const char* n
 			}
 		}
 			return 1;
-		case '\'':
-			if (st->instance_id >=0) {
-				i64db_remove(instances[st->instance_id].vars, num);
-				if (str[0])
-					i64db_put(instances[st->instance_id].vars, num, aStrdup(str));
+		case '\'': {
+			DBMap* src = NULL;
+
+			if (ref) {
+				src = *ref;
 			}
+			else {
+				const struct instance_data* idata = &instances[script_instancegetid(st, IM_NONE)];
+
+				if (idata)
+					src = idata->vars;
+			}
+
+			if (src) {
+				if (((const char*)value)[0]) {
+					i64db_put(src, num, aStrdup(value));
+				}
+				else {
+					i64db_remove(src, num);
+				}
+			}
+			else {
+				ShowError("script_set_reg: cannot write instance variable '%s', NPC not in a instance!\n", name);
+				script_reportsrc(st);
+			}
+
 			return 1;
+		}
 		default:
 			return pc_setglobalreg_str(sd, name, str);
 		}
@@ -3093,13 +3118,34 @@ static int set_reg(struct script_state* st, TBL_PC* sd, int64 num, const char* n
 				}
 			}
 			return 1;
-		case '\'':
-			if (st->instance_id >=0) {
-				i64db_remove(instances[st->instance_id].vars, num);
-				if (val != 0)
-					i64db_i64put(instances[st->instance_id].vars, num, val);
+		case '\'': {
+			DBMap* src = NULL;
+
+			if (ref) {
+				src = *ref;
 			}
+			else {
+				const struct instance_data* idata = &instances[script_instancegetid(st, IM_NONE)];
+
+				if (idata)
+					src = idata->vars;
+			}
+
+			if (src) {
+				if (value != 0) {
+					i64db_i64put(src, num, val);
+				}
+				else {
+					i64db_remove(src, num);
+				}
+			}
+			else {
+				ShowError("script_set_reg: cannot write instance variable '%s', NPC not in a instance!\n", name);
+				script_reportsrc(st);
+			}
+
 			return 1;
+		}
 		default:
 			return pc_setglobalreg(sd, name, val);
 		}
@@ -22501,6 +22547,54 @@ BUILDIN_FUNC(openlapineupgradeui)
 	return true;
 }
 
+/*==========================================
+ * paycash(cashpoints{,<account_id>})
+ *------------------------------------------*/
+BUILDIN_FUNC(paycash)
+{
+	struct map_session_data* sd;
+	int points = 0;
+
+	if (script_hasdata(st, 2))
+		points = script_getnum(st, 2);
+
+	if (!script_hasdata(st, 3))
+		sd = script_rid2sd(st);
+	else
+		sd = map_id2sd(script_getnum(st, 3));
+
+	if (sd == NULL || points == 0) {
+		return 1;
+	}
+
+	pc_paycash(sd, points, 0, LOG_TYPE_SCRIPT);
+	return 0;
+}
+
+/*==========================================
+ * getcash(cashpoints{,<account_id>})
+ *------------------------------------------*/
+BUILDIN_FUNC(getcash)
+{
+	struct map_session_data* sd;
+	int points = 0;
+
+	if (script_hasdata(st, 2))
+		points = script_getnum(st, 2);
+
+	if (!script_hasdata(st, 3))
+		sd = script_rid2sd(st);
+	else
+		sd = map_id2sd(script_getnum(st, 3));
+
+	if (sd == NULL || points == 0) {
+		return 1;
+	}
+
+	pc_getcash(sd, points, 0, LOG_TYPE_SCRIPT);
+	return 0;
+}
+
 /**
  * Run item lapineddukddak script for item.
  *
@@ -23078,5 +23172,8 @@ struct script_function buildin_func[] = {
 	BUILDIN_DEF2(getitem2, "getitembound3", "viiiiiiiiirrr?"),
 	BUILDIN_DEF2(makeitem2, "makeitem3", "visiiiiiiiiirrr?"),
 	BUILDIN_DEF2(countitem, "countitem3", "viiiiiiirrr?"),
+	// Cashpoints
+	BUILDIN_DEF(paycash, "i?"),
+	BUILDIN_DEF(getcash, "i?"),
 	{NULL,NULL,NULL},
 };

@@ -8341,6 +8341,14 @@ This command will open a book item at the specified page.
 
 ---------------------------------------
 
+*getcash cashpoints{,<account_id>}
+*paycash cashpoints{,<account_id>}
+
+These commands can be used to get/pay cashpoints.
+If no account_id is given, the invoking player is used.
+
+---------------------------------------
+
 ========================
 |7.- Instance commands.|
 ========================

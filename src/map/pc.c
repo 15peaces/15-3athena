@@ -4460,7 +4460,7 @@ int pc_getzeny(struct map_session_data *sd, int zeny, enum e_log_pick_type type,
  * Cash Shop
  *------------------------------------------*/
 
-int pc_paycash(struct map_session_data *sd, int price, int points, const e_log_pick_type type)
+int pc_paycash(struct map_session_data *sd, int price, int points, enum e_log_pick_type type)
 {
 	nullpo_retr(-1, sd);
 
@@ -4499,7 +4499,7 @@ int pc_paycash(struct map_session_data *sd, int price, int points, const e_log_p
 	return cash + points;
 }
 
-int pc_getcash(struct map_session_data *sd, int cash, int points, e_log_pick_type type)
+int pc_getcash(struct map_session_data *sd, int cash, int points, enum e_log_pick_type type)
 {
 	char output[128];
 	nullpo_retr(-1, sd);

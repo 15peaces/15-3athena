@@ -5,8 +5,23 @@
 // 		- Details.
 //			--More Details.
 //========================================
-12/26/2026
-	r611 [15peaces]
+
+01/01/2027
+	r613 [15peaces]
+		*Fix for setinstancevar not being able to write variables due to reg_set relying on the instance id attached to the npc running it.
+			-Thanks to @Reilaen
+		*Changed default packet version to 20190213.
+			-This adds support for the latest Ex. Super Novice skills.
+			-The client seems to work fine, please report any bugs you find.
+		*Some item updates.
+			-Added some missing items.
+			-Some cleaning.
+		*Some fixes to cashpoints.
+			-Added missing constants for cashpoints and kafrapoints, to define them as parameters instead of simple variables.
+			-Also added 2 new script commands: getcash & paycash.
+
+12/27/2026
+	r612 [15peaces]
 		*Fixed the menu of the HD refiner and Basta npcs
 		*Some item updates
 			-Fixed huge number of item equip types.
